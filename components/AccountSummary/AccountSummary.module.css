@@ -1,0 +1,196 @@
+.root {
+  position: relative;
+  width: var(--dimension-account-width);
+}
+
+.stackSlot {
+  position: absolute;
+  left: var(--dimension-account-center-offset);
+  top: var(--spacing-account-stack-offset-y);
+  z-index: 0;
+  width: var(--dimension-bank-card-width);
+  height: var(--dimension-account-card-slot-height);
+  transform: translateX(calc(var(--dimension-account-center-offset) * -1));
+  pointer-events: none;
+}
+
+.stackSlot > * {
+  position: relative;
+  z-index: 1;
+}
+
+.stackSlot::after {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  content: '';
+  border-radius: var(--rounding-card-popout);
+  background: var(--color-account-stack-scrim);
+}
+
+.overlayLayer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.panelShell {
+  position: relative;
+  z-index: 100;
+  overflow: hidden;
+  padding: var(--dimension-account-border-width);
+  border-radius: var(--rounding-account-summary);
+  corner-shape: var(--shape-card-corner);
+  background: var(--gradient-account-panel-border);
+  box-shadow: var(--effect-account-surface-shadow);
+}
+
+.panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--spacing-account-gap);
+  overflow: hidden;
+  padding: var(--spacing-account-inset-top) var(--spacing-account-inset-x)
+    var(--spacing-account-inset-bottom);
+  border-radius: calc(
+    var(--rounding-account-summary) - var(--dimension-account-border-width)
+  );
+  corner-shape: var(--shape-card-corner);
+  background: linear-gradient(
+    to bottom,
+    var(--color-account-surface-from),
+    var(--color-account-surface-to)
+  );
+  -webkit-backdrop-filter: blur(var(--dimension-account-backdrop-blur));
+  backdrop-filter: blur(var(--dimension-account-backdrop-blur));
+}
+
+.cornerShape {
+  position: absolute;
+  top: var(--dimension-account-corner-shape-offset-y);
+  left: var(--dimension-account-corner-shape-offset-x);
+  width: var(--dimension-account-corner-shape-width);
+  height: var(--dimension-account-corner-shape-height);
+  border-radius: var(--rounding-account-corner-shape);
+  background: var(--color-account-corner-shape);
+  filter: var(--effect-account-corner-shape-blur);
+  pointer-events: none;
+}
+
+.title,
+.balance {
+  position: relative;
+  margin: 0;
+  padding: 0;
+  font-family: var(--font-family-account);
+  font-weight: var(--font-account-weight-medium);
+  line-height: var(--font-account-line-height);
+  color: var(--color-account-text-primary);
+}
+
+.title {
+  font-size: var(--font-account-label-size);
+  color: var(--color-account-text-secondary);
+}
+
+.balanceGroup {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.balance {
+  font-size: var(--font-account-balance-size);
+}
+
+.cardCount {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-account-meta-gap);
+  padding-left: var(--spacing-account-meta-icon-indent);
+  font-family: var(--font-family-account);
+  font-size: var(--font-account-meta-size);
+  font-weight: var(--font-account-weight-regular);
+  line-height: var(--font-account-meta-line-height);
+  color: var(--color-account-text-secondary);
+}
+
+.cardCountIcon {
+  width: var(--dimension-account-icon-small);
+  height: var(--dimension-account-icon-small);
+  flex-shrink: 0;
+}
+
+.actions {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-account-actions-gap);
+  width: 100%;
+}
+
+.actionButton {
+  display: flex;
+  flex: 1 0 0;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  padding: var(--spacing-account-button-padding-y)
+    var(--spacing-account-button-padding-x);
+  border: none;
+  border-radius: var(--rounding-account-button);
+  background: var(--color-account-button-surface);
+  color: var(--color-account-text-primary);
+  font-family: var(--font-family-account);
+  font-size: var(--font-account-button-size);
+  font-weight: var(--font-account-weight-medium);
+  line-height: var(--font-account-line-height);
+  cursor: pointer;
+  transition:
+    background-color 0.12s ease,
+    transform 0.12s ease;
+}
+
+.actionButton:hover:not(:disabled) {
+  background: var(--color-account-button-surface-hover);
+  transform: scale(0.98);
+}
+
+.actionButton:active:not(:disabled) {
+  background: var(--color-account-button-surface-pressed);
+  transform: scale(0.97);
+}
+
+.sendButton {
+  gap: var(--spacing-account-button-gap);
+  padding-left: var(--spacing-account-send-padding-left);
+}
+
+.addButton {
+  gap: var(--spacing-account-button-gap);
+  padding-left: var(--spacing-account-send-padding-left);
+}
+
+.sendIcon,
+.plusIcon {
+  width: var(--dimension-account-action-icon);
+  height: var(--dimension-account-action-icon);
+  flex-shrink: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .actionButton {
+    transition: none;
+  }
+
+  .actionButton:hover:not(:disabled) {
+    transform: none;
+  }
+
+  .actionButton:active:not(:disabled) {
+    transform: none;
+  }
+}

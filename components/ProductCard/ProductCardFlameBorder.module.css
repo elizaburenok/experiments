@@ -1,0 +1,118 @@
+.root {
+  position: absolute;
+  inset: calc(-1 * (var(--product-flame-halo-spread) + var(--product-flame-outward)));
+  z-index: 2;
+  border-radius: inherit;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.canvas {
+  position: absolute;
+  inset: var(--product-flame-halo-spread);
+  overflow: visible;
+}
+
+.strokeHalo {
+  opacity: 0.34;
+}
+
+.strokeContour {
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.strokeOuter {
+  opacity: 0.55;
+  stroke-dasharray: 10 26 14 32 8 20 16 28;
+  animation: contourTravelOuter 4.6s linear infinite;
+}
+
+.strokeCore {
+  opacity: 0.92;
+  stroke-dasharray: 5 16 9 22 6 18 11 24 7 14;
+  animation: contourTravelCore 3.1s linear infinite;
+}
+
+.strokeInner {
+  opacity: 0.78;
+  stroke-dasharray: 3 11 5 15 4 9 6 13;
+  animation: contourTravelInner 2.2s ease-in-out infinite;
+}
+
+.tongues {
+  transform-box: fill-box;
+}
+
+.tongue {
+  transform-origin: 50% 100%;
+  opacity: 0.88;
+  animation: tongueFlicker ease-in-out infinite alternate;
+  will-change: transform, opacity;
+}
+
+@keyframes contourTravelOuter {
+  from {
+    stroke-dashoffset: 0;
+  }
+
+  to {
+    stroke-dashoffset: -168;
+  }
+}
+
+@keyframes contourTravelCore {
+  from {
+    stroke-dashoffset: 0;
+  }
+
+  to {
+    stroke-dashoffset: -132;
+  }
+}
+
+@keyframes contourTravelInner {
+  0% {
+    stroke-dashoffset: 0;
+  }
+
+  50% {
+    stroke-dashoffset: -58;
+  }
+
+  100% {
+    stroke-dashoffset: -116;
+  }
+}
+
+@keyframes tongueFlicker {
+  0% {
+    opacity: 0.45;
+    transform: scale(0.72, 0.85);
+  }
+
+  55% {
+    opacity: 1;
+    transform: scale(1.08, 1.12);
+  }
+
+  100% {
+    opacity: 0.62;
+    transform: scale(0.86, 0.95);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .strokeOuter,
+  .strokeCore,
+  .strokeInner {
+    animation: none;
+    stroke-dashoffset: -48;
+  }
+
+  .tongue {
+    animation: none;
+    opacity: 0.72;
+    transform: scale(0.92, 1);
+  }
+}

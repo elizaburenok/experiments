@@ -1,0 +1,14 @@
+.root {
+  position: relative;
+  width: var(--dimension-bank-card-width);
+  height: var(--dimension-bank-card-height);
+  border-radius: var(--rounding-card-popout);
+}
+
+.surface {
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--color-surface-bank-card-base);
+  box-shadow: var(--effect-card-drop-shadow);
+}

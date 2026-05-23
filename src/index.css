@@ -1,0 +1,20 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--color-demo-page-background);
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+  background: var(--color-demo-page-background);
+  color: var(--color-demo-text-body);
+}
+
+#root {
+  min-height: 100vh;
+}

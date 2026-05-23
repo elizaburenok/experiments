@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Card hover spotlight — implementation guide</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --text: #1a1a1a;
+      --muted: #555;
+      --border: #ccc;
+      --code-bg: #f5f5f7;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --text: #e8e8ea;
+        --muted: #a8a8b0;
+        --border: #444;
+        --code-bg: #252528;
+      }
+    }
+    body {
+      font-family: system-ui, sans-serif;
+      line-height: 1.55;
+      max-width: 46rem;
+      margin: 2rem auto;
+      padding: 0 1.25rem;
+      color: var(--text);
+    }
+    h1 {
+      font-size: 1.65rem;
+      font-weight: 650;
+      margin-bottom: 0.35em;
+      line-height: 1.25;
+    }
+    h2 {
+      font-size: 1.15rem;
+      font-weight: 600;
+      margin: 1.75rem 0 0.5rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.25rem;
+    }
+    p, li { margin: 0.65em 0; }
+    ul, ol { padding-left: 1.35rem; margin: 0.5em 0; }
+    code {
+      font-family: ui-monospace, monospace;
+      font-size: 0.9em;
+      background: var(--code-bg);
+      padding: 0.12em 0.35em;
+      border-radius: 4px;
+    }
+    pre {
+      background: var(--code-bg);
+      border-radius: 8px;
+      padding: 1rem 1.1rem;
+      overflow-x: auto;
+      font-size: 0.825rem;
+      margin: 1rem 0;
+      border: 1px solid var(--border);
+    }
+    pre code {
+      padding: 0;
+      background: none;
+      border-radius: 0;
+    }
+    .lead {
+      color: var(--muted);
+      font-size: 1rem;
+      margin-top: 0;
+    }
+    .path {
+      font-family: ui-monospace, monospace;
+      font-size: 0.88em;
+    }
+  </style>
+</head>
+<body>
+  <h1>Card hover spotlight — implementation guide</h1>
+  <p class="lead">Derived from <span class="path">components/CardSpotlight/</span> in this project. Describes the cursor-following radial halo and how it hands off to optional effects.</p>
+
+  <h2>What the effect is</h2>
+  <p>A soft radial highlight whose center tracks the pointer inside the card (often called an “Aceternity-style” cursor spotlight). In this project it is phase&nbsp;1 of a longer hover: after a delay it crossfades out while a glitter mosaic takes over; optional 3D tilt uses the same pointer data.</p>
+  <p>Core idea: <strong>local coordinates → <code>radial-gradient</code> → absolutely positioned layer under content</strong>, clipped to the card.</p>
+
+  <h2>1. Stack layers</h2>
+  <ul>
+    <li><strong>Outer</strong>: optional <code>perspective</code> for 3D tilt.</li>
+    <li><strong>Frame</strong>: <code>position: relative</code>, <code>border-radius: inherit</code>, <code>transform-style: preserve-3d</code> if you tilt.</li>
+    <li><strong>Effects stack</strong> (absolute <code>inset: 0</code>, <code>overflow: hidden</code>, <code>border-radius: inherit</code>, <code>pointer-events: none</code>): optional surface background, spotlight div, optional overlays (e.g. mosaic).</li>
+    <li><strong>Content</strong>: above the spotlight (<code>z-index</code> higher); use <code>pointer-events: auto</code> on content if effects use <code>pointer-events: none</code>. For 3D, <code>translateZ</code> (this project: <code>--dimension-card-content-translate-z</code>) keeps content in front.</li>
+  </ul>
+  <p>See <span class="path">CardSpotlight.module.css</span> classes <code>.effectsClip</code>, <code>.spotlight</code>, <code>.content</code>.</p>
+
+  <h2>2. Map pointer → element space</h2>
+  <p>On <code>mousemove</code> (and once on <code>mouseenter</code>):</p>
+  <pre><code>const rect = el.getBoundingClientRect()
+const x = clientX - rect.left
+const y = clientY - rect.top</code></pre>
+  <p>Store <code>(x, y)</code> in state (or a ref) to drive the gradient. This matches <span class="path">CardSpotlight.tsx</span> <code>updateCursor</code>.</p>
+
+  <h2>3. Drive the halo with CSS variables + radial-gradient</h2>
+  <p>Use design tokens instead of hardcoded colors (see <span class="path">tokens/global.css</span>: <code>--color-card-spotlight-phase1-center</code>, <code>--gradient-card-spotlight-phase1-fade-stop</code>, <code>--dimension-card-spotlight-cursor-radius</code>).</p>
+  <pre><code>const spotlightBackground =
+  cursorSpot !== null
+    ? `radial-gradient(var(--dimension-card-spotlight-cursor-radius) circle at ${cursorSpot.x}px ${cursorSpot.y}px, var(--color-card-spotlight-phase1-center) 0%, transparent var(--gradient-card-spotlight-phase1-fade-stop))`
+    : ''</code></pre>
+  <p>Apply on the spotlight element: <code>style={{ background: spotlightBackground }}</code>.</p>
+
+  <h2>4. Opacity: enter, optional handoff, leave</h2>
+  <ul>
+    <li><strong>Enter</strong>: set spotlight <code>opacity: 1</code> (briefly <code>transition: none</code> avoids a flash).</li>
+    <li><strong>Optional phase 2</strong> (this app): after <code>--motion-card-phase2-entry-delay-ms</code>, ramp opacity from 1 → 0 over <code>--motion-card-spotlight-mosaic-crossfade-ms</code> with <code>requestAnimationFrame</code> while the mosaic overlay is visible.</li>
+    <li><strong>Leave</strong>: clear hover state; set <code>transition: opacity …</code> and <code>opacity: 0</code> using <code>--motion-spotlight-fade-duration</code>.</li>
+  </ul>
+  <p>For a minimal port, skip RAF and phase 2: keep spotlight at full opacity while hovered; fade only on leave.</p>
+
+  <h2>5. prefers-reduced-motion</h2>
+  <p>Use a fixed centered radial gradient and static opacity — no pointer tracking, no RAF. This project uses <span class="path">CardSpotlight.module.css</span> <code>.spotlightReduced</code>.</p>
+
+  <h2>6. Optional: 3D tilt</h2>
+  <p>Normalize position to roughly <code>[-1, 1]</code>, multiply by <code>--angle-card-tilt-max</code>, apply <code>rotateX</code> / <code>rotateY</code> on the frame. See <code>setTilt</code> in <span class="path">CardSpotlight.tsx</span>.</p>
+
+  <h2>Minimal checklist (spotlight only)</h2>
+  <ol>
+    <li>Clipped absolute layer under content; <code>pointer-events: none</code> on effects.</li>
+    <li><code>onMouseMove</code> / <code>onMouseEnter</code>: <code>x = clientX - rect.left</code>, <code>y = clientY - rect.top</code>.</li>
+    <li><code>background: radial-gradient(&lt;radius&gt; circle at xpx ypx, &lt;soft color&gt;, transparent &lt;stop&gt;)</code> via tokens.</li>
+    <li>Fade spotlight on <code>mouseleave</code> with a short opacity transition.</li>
+    <li>Respect reduced motion with a static centered gradient.</li>
+  </ol>
+  <p>The mosaic and tilt are optional extensions on the same pointer and timing model.</p>
+</body>
+</html>

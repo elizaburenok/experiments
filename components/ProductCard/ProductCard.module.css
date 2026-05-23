@@ -1,0 +1,78 @@
+.root {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--spacing-product-card-section-gap);
+  width: var(--dimension-product-card-width);
+}
+
+.mediaShell {
+  position: relative;
+  align-self: stretch;
+  border-radius: var(--rounding-product-card-media);
+  isolation: isolate;
+  overflow: visible;
+}
+
+.mediaFrame {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-product-card-media-gap);
+  box-sizing: border-box;
+  height: var(--dimension-product-card-media-height);
+  padding: var(--spacing-product-card-media-padding-y)
+    var(--spacing-product-card-media-padding-x);
+  border: 1px solid color-mix(in srgb, var(--color-product-card-media-border) 25%, transparent);
+  border-radius: var(--rounding-product-card-media);
+  background-color: var(--color-product-card-media-surface);
+  overflow: hidden;
+}
+
+.mediaImage {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center;
+}
+
+.textBlock {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  align-self: stretch;
+  gap: var(--spacing-product-card-text-gap);
+  padding: 0 var(--spacing-product-card-text-inset-x);
+}
+
+.price {
+  margin: 0;
+  padding: 0;
+  font-family: var(--font-family-product-card);
+  font-weight: var(--font-product-card-price-weight);
+  font-size: var(--font-product-card-price-size);
+  line-height: var(--font-product-card-price-line-height);
+  color: var(--color-product-card-price);
+}
+
+.descriptionRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  align-self: stretch;
+  gap: var(--spacing-product-card-description-gap);
+}
+
+.description {
+  margin: 0;
+  padding: 0;
+  width: var(--dimension-product-card-description-width);
+  max-width: 100%;
+  font-family: var(--font-family-product-card);
+  font-weight: var(--font-product-card-description-weight);
+  font-size: var(--font-product-card-description-size);
+  line-height: var(--font-product-card-description-line-height);
+  color: var(--color-product-card-description);
+}

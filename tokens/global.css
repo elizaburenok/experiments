@@ -1,0 +1,291 @@
+/**
+ * Source of truth for design tokens. Hex/rgba used only here —
+ * components reference semantic variables via var().
+ */
+
+:root {
+  --color-surface-bank-card-base: #7f42e1;
+  --color-text-on-bank-card: #ffffff;
+  /* Card cursor spotlight (lavender #E7DCF9 @ 30%) */
+  --color-card-spotlight-center: rgb(231 220 249 / 0.3);
+  /** Virtual card after add — flip + stack (same surface for continuous read) */
+  --color-add-card-issued-surface: #00347a;
+  --color-add-card-issued-border: #3378d4;
+  --color-add-card-issued-spotlight: rgb(255 255 255 / 0.16);
+
+  /**
+   * Matches `--rounding-account-summary` (account panel chrome). Keeps stack cards and
+   * panel corners numerically aligned in the composition.
+   */
+  --rounding-card-popout: var(--rounding-account-summary);
+  /**
+   * Softer corner transition than circular arcs (iOS-style).
+   * Unsupported browsers keep standard border-radius only.
+   */
+  --shape-card-corner: superellipse(2);
+  --dimension-card-drop-shadow-offset-y: 20px;
+  --dimension-card-drop-shadow-blur: 40px;
+  --effect-card-drop-shadow: 0 var(--dimension-card-drop-shadow-offset-y)
+    var(--dimension-card-drop-shadow-blur) rgb(0 0 0 / 0.1);
+  /** Top card in the account stack — reads above the previous card */
+  --effect-account-stack-front-shadow:
+    0 8px 20px rgb(15 11 34 / 0.2),
+    0 26px 50px rgb(0 0 0 / 0.16);
+
+  --dimension-bank-card-width: 270px;
+  --dimension-bank-card-height: 168px;
+  --dimension-bank-logo-width: 151.512px;
+  --dimension-bank-logo-height: 19.884px;
+  --dimension-mastercard-logo-width: 44px;
+  --dimension-mastercard-logo-height: 26px;
+
+  --spacing-bank-card-inset-horizontal: 20px;
+  --spacing-bank-card-inset-top: 16px;
+  --spacing-bank-card-inset-bottom: 20px;
+  --spacing-bank-card-content-gap: 16px;
+  --spacing-bank-card-data-gap: 2px;
+  --spacing-bank-card-description-gap: 10px;
+
+  --font-family-bank-card: 'TT Norms Tochka Extended', system-ui, sans-serif;
+  /** Title / heading line (titleset). Fontsource registers the variable face as “Golos Text Variable”. */
+  --font-family-title-text: 'Golos Text Variable', system-ui, sans-serif;
+  --font-family-account: 'Golos Text Variable', system-ui, sans-serif;
+
+  --font-bank-card-title-size: 16px;
+  --font-bank-card-title-line-height: 20px;
+  --font-bank-card-caption-size: 14px;
+  --font-bank-card-caption-line-height: 18px;
+  --font-bank-card-letterspacing: 0.01em;
+
+  /* Account summary (Figma node 82:170) */
+  --color-account-surface-from: rgb(32 37 41);
+  --color-account-surface-to: rgb(30 30 30);
+  --color-account-border: #303030;
+  --gradient-account-panel-border: conic-gradient(
+    rgb(37 40 46) 0deg,
+    rgb(83 88 97) 90deg,
+    rgb(39 42 47) 180deg,
+    rgb(48 48 48) 270deg,
+    rgb(37 40 46) 360deg
+  );
+  --color-account-button-surface: #181819;
+  --color-account-button-surface-hover: #131314;
+  --color-account-button-surface-pressed: #0e0e10;
+  --color-account-text-primary: #ffffff;
+  --color-account-text-secondary: #aeaeae;
+  --color-account-corner-shape: rgb(112 112 129 / 0.13);
+  --color-account-stack-scrim: rgb(0 0 0 / 0.16);
+  --rounding-account-summary: 16px;
+  --rounding-account-button: 12px;
+  --rounding-account-corner-shape: 50%;
+  --dimension-account-width: 300px;
+  --dimension-account-card-slot-height: 96px;
+  --dimension-account-center-offset: 50%;
+  --dimension-account-border-width: 1px;
+  --dimension-account-backdrop-blur: 45px;
+  --dimension-account-icon-small: 14px;
+  --dimension-account-action-icon: 16px;
+  --dimension-account-corner-shape-width: 160px;
+  --dimension-account-corner-shape-height: 129px;
+  --dimension-account-corner-shape-offset-x: 155px;
+  --dimension-account-corner-shape-offset-y: -26px;
+  --spacing-account-inset-x: 16px;
+  --spacing-account-inset-top: 16px;
+  --spacing-account-inset-bottom: 14px;
+  --spacing-account-gap: 20px;
+  --spacing-account-meta-icon-indent: 4px;
+  --spacing-account-meta-gap: 4px;
+  --spacing-account-actions-gap: 8px;
+  --spacing-account-button-gap: 10px;
+  --spacing-account-button-padding-y: 16px;
+  --spacing-account-button-padding-x: 16px;
+  --spacing-account-send-padding-left: 10px;
+  --spacing-account-stack-offset-y: -72px;
+  /** Account panel nudge when the “add card” flow opens (keeps composition balanced). */
+  --spacing-account-add-card-shift-y: 20px;
+  --font-account-label-size: 14px;
+  --font-account-balance-size: 32px;
+  --font-account-meta-size: 12px;
+  --font-account-meta-line-height: 13px;
+  --font-account-button-size: 14px;
+  --font-account-line-height: normal;
+  --font-account-weight-regular: 400;
+  --font-account-weight-medium: 500;
+  --effect-account-surface-shadow: 0 -5px 15px rgb(0 0 0 / 0.05),
+    0 6px 15px rgb(0 0 0 / 0.05);
+  --effect-account-corner-shape-blur: blur(45px);
+
+  /* Add card form (Figma node 82:145) */
+  --color-add-card-surface: #161617;
+  --color-add-card-border: #1d1e20;
+  --color-add-card-field-surface: #262626;
+  --color-add-card-field-border: #37393d;
+  --color-add-card-text-primary: #ffffff;
+  --color-add-card-text-muted: rgb(255 255 255 / 0.3);
+  --color-add-card-backdrop: rgb(0 0 0 / 0.42);
+  --rounding-add-card: 21px;
+  --rounding-add-card-field: 11px;
+  --dimension-add-card-width: 387px;
+  --dimension-add-card-border-width: 1px;
+  --dimension-add-card-field-height: 47px;
+  --spacing-add-card-inset-x: 20px;
+  --spacing-add-card-inset-y: 22px;
+  --spacing-add-card-content-gap: 34px;
+  --spacing-add-card-fields-gap: 17px;
+  --spacing-add-card-row-gap: 13px;
+  --spacing-add-card-field-padding-x: 17px;
+  --font-add-card-title-size: 26px;
+  --font-add-card-title-letterspacing: -0.02em;
+  --font-add-card-field-size: 13px;
+  --font-add-card-field-line-height: 14px;
+  /* Twin offset layers (no blur): soft “pressed” corners per design. */
+  --effect-add-card-shadow:
+    -4px -4px 0 0 rgb(29 24 54 / 0.09), 4px 4px 0 0 rgb(29 24 54 / 0.09);
+  --effect-add-card-field-shadow: 0 2px 17px rgb(14 14 44 / 0.14);
+  /* Shared timeline: form emerge + playground panel/stack conceal stay %-synced when this moves. */
+  --motion-add-card-open-duration: 1290ms;
+  --motion-add-card-success-flip-duration: 860ms;
+  --motion-add-card-success-choreography-duration: 1200ms;
+  /**
+   * Account chrome: stack slot (baseline card) + balance panel. Fades in once the flying card
+   * reaches its shrunk pose (`add-card-success-settle` 38%) so both read as one surface before descent.
+   */
+  --motion-add-card-success-panel-reveal-delay: calc(
+    var(--motion-add-card-success-flip-duration) +
+      var(--motion-add-card-success-choreography-duration) * 0.38
+  );
+  /** Opacity-only; keep short so the hand-off stays tight. */
+  --motion-add-card-success-reveal-duration: 260ms;
+  /**
+   * Extra beat after choreography so backdrop reveal can finish before dialog teardown
+   * (`onSuccessComplete`); does not change flip/settle keyframes.
+   */
+  --motion-add-card-success-teardown-padding-ms: 280ms;
+  --motion-add-card-success-duration: calc(
+    var(--motion-add-card-success-flip-duration) +
+      var(--motion-add-card-success-choreography-duration) +
+      var(--motion-add-card-success-teardown-padding-ms)
+  );
+  /** +8px vs prior so front stack card sits slightly lower → back-card logo stays readable. */
+  --motion-add-card-stack-card-translate-y: 26px;
+  --motion-add-card-stack-card-scale: 1.04;
+  /**
+   * Hand-off pose for `add-card-success-settle` must match the settled stack card.
+   * Success choreography snaps the flying card shell to bank-card dimensions first.
+   */
+  --motion-add-card-stack-flying-scale: var(
+    --motion-add-card-stack-card-scale
+  );
+  --motion-add-card-stack-flying-translate-y: -10px;
+  /** Card BIN network badge: fade in with eased scale and upward drift. */
+  --motion-add-card-brand-badge-enter: 480ms;
+
+  --motion-spotlight-fade-duration: 300ms;
+
+  /** Phase 1: Aceternity-style cursor spotlight (soft radial halo). */
+  --dimension-card-spotlight-cursor-radius: 300px;
+  /** rgb(201, 176, 242 / 0.18) */
+  --color-card-spotlight-phase1-center: rgb(201 176 242 / 0.18);
+  /** Radial transparency stop for phase-1 spotlight edge. */
+  --gradient-card-spotlight-phase1-fade-stop: 80%;
+
+  /** Phase 2: mosaic takeover + spotlight crossfade (tuned for snappy but still progressive). */
+  --motion-card-phase2-entry-delay-ms: 340ms;
+  --motion-card-spotlight-mosaic-crossfade-ms: 260ms;
+  /** Reveal-wave delay slope: diagonal projection (÷ cell stride) · ms — cursor → far corner. */
+  --motion-mosaic-diagonal-stagger-ms: 11ms;
+  --motion-mosaic-tile-reveal-ms: 115ms;
+
+  /** prefers-reduced-motion: centered spotlight only */
+  --color-card-spotlight-reduced-static: rgb(201 176 242 / 0.1);
+  --opacity-card-hover-reduced-layer: 0.35;
+
+  /* Hover glitter mosaic */
+  /** Outer edge of the glitter disc (alpha falls to 0 at this radius). */
+  --dimension-mosaic-cursor-radius: 96px;
+  /** Soft band inward from that edge; 0 = hard circle. */
+  --dimension-mosaic-edge-feather-px: 32px;
+  /** Max elongation of the liquid silhouette when the cursor moves (1 = no stretch). */
+  --ratio-mosaic-liquid-stretch-max: 0.48;
+  /** Angular undulation of the liquid edge (0 = smooth ellipse). */
+  --ratio-mosaic-liquid-wobble: 0.13;
+  --dimension-mosaic-cell-size: 4px;
+  --dimension-mosaic-cell-gap: 1px;
+  --color-mosaic-accent-deep-violet: rgb(62 31 138 / 0.48);
+  --color-mosaic-accent-indigo: rgb(106 107 229 / 0.64);
+  --color-mosaic-accent-periwinkle: rgb(157 173 247 / 0.74);
+  --color-mosaic-accent-lilac: rgb(205 186 246 / 0.76);
+  --color-mosaic-accent-magenta: rgb(231 149 239 / 0.6);
+  /** Per-cell sparkle cycle lengths (dual sine modulation uses both ends of the span). */
+  --duration-mosaic-twinkle-min-ms: 620ms;
+  --duration-mosaic-twinkle-max-ms: 3400ms;
+
+  /* Card hover (border / motion) */
+  --color-card-hover-border: #b698e5;
+  --scale-card-hover: 1.02;
+  --motion-card-hover-duration: 220ms;
+
+  /** 3D cursor tilt — max euler angle per axis at card corners */
+  --angle-card-tilt-max: 8deg;
+  --dimension-card-tilt-perspective: 900px;
+  --motion-card-tilt-duration: 120ms;
+  /** Keeps labels/icons above spotlight/mosaic in 3D paint order */
+  --dimension-card-content-translate-z: 10px;
+
+  /* Demo page shell */
+  --color-demo-page-background: #121212;
+  --color-demo-text-heading: rgb(244 244 245);
+  /** Playground “Card spotlight” title */
+  --color-demo-title: #7a7580;
+  --color-demo-text-body: rgb(161 161 170);
+  --spacing-demo-page-padding: 48px;
+  --spacing-demo-grid-gap: 24px;
+  --font-demo-title-size: 12px;
+  --font-demo-title-line-height: 1.35;
+  --font-demo-title-weight: 400;
+  --font-demo-title-text-transform: uppercase;
+  --font-demo-body-size: 1rem;
+  --font-demo-body-line-height: 1.55;
+  --spacing-demo-title-margin-bottom: var(--spacing-bank-card-content-gap);
+  --layout-demo-header-max-width: 56rem;
+  --font-family-demo-code: ui-monospace, monospace;
+
+  /* Product card (Figma node 102:12353) */
+  --dimension-product-card-width: 320px;
+  --dimension-product-card-media-height: 380px;
+  --dimension-product-card-description-width: 281px;
+  --rounding-product-card-media: 32px;
+  --color-product-card-media-surface: #ffffff;
+  --color-product-card-media-border: #7f7f7f;
+  --color-product-card-price: #d15811;
+  --color-product-card-description: #ffffff;
+  --spacing-product-card-section-gap: 19px;
+  --spacing-product-card-media-gap: 10px;
+  --spacing-product-card-media-padding-y: 10px;
+  --spacing-product-card-media-padding-x: 32px;
+  --spacing-product-card-text-gap: 12px;
+  --spacing-product-card-text-inset-x: 20px;
+  --spacing-product-card-description-gap: 8px;
+  --font-family-product-card: 'Golos Text Variable', system-ui, sans-serif;
+  --font-product-card-price-size: 28px;
+  --font-product-card-price-line-height: normal;
+  --font-product-card-price-weight: 500;
+  --font-product-card-description-size: 16px;
+  --font-product-card-description-line-height: normal;
+  --font-product-card-description-weight: 400;
+
+  /* Product card flame border accent */
+  --product-flame-ring-width: 5px;
+  --product-flame-halo-spread: 12px;
+  --product-flame-outward: 18px;
+  --product-flame-tongue-length: 32px;
+  --product-flame-edge-softness: 6px;
+  --product-flame-color-core: #fff4c2;
+  --product-flame-color-hot: #ffb347;
+  --product-flame-color-ember: #ff6b1a;
+  --product-flame-color-deep: #e84a00;
+
+  /* CTA button (Figma dark CTA) */
+  --dimension-cta-button-width: 125px;
+  --dimension-cta-content-height: 20px;
+}

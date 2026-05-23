@@ -1,0 +1,111 @@
+.badge {
+  display: flex;
+  width: 26px;
+  height: 26px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  overflow: hidden;
+  transform-origin: center center;
+  animation: badgeEmerge var(--motion-add-card-brand-badge-enter)
+    cubic-bezier(0.29, 0.94, 0.35, 1) both;
+}
+
+@keyframes badgeEmerge {
+  from {
+    opacity: 0;
+    transform: scale(0.82) translate3d(0, 4px, 0);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .badge {
+    animation: none;
+  }
+}
+
+.brand_visa {
+  background: linear-gradient(180deg, #1a1f71 0%, #0f3877 100%);
+  color: #fff;
+}
+
+.brand_mastercard {
+  background: linear-gradient(180deg, #3a3a42 0%, #25252c 100%);
+}
+
+.brand_mir {
+  background: linear-gradient(135deg, #0cce6b 0%, #00a067 100%);
+  color: #fff;
+}
+
+.brand_amex {
+  background: linear-gradient(180deg, #26b5e5 0%, #0677c9 85%);
+  color: #fff;
+}
+
+.brand_unionpay {
+  background: linear-gradient(180deg, #e21836 0%, #972025 100%);
+  color: #fff;
+}
+
+.wordVisa {
+  font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font-size: 7.5px;
+  font-weight: 800;
+  font-style: italic;
+  letter-spacing: 0.02em;
+  line-height: 1;
+}
+
+.wordMir {
+  font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font-size: 7px;
+  font-weight: 800;
+  letter-spacing: 0;
+  line-height: 1;
+}
+
+.wordAmex {
+  font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font-size: 6.5px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  line-height: 1;
+}
+
+.wordUnion {
+  font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  line-height: 1;
+}
+
+.mcOverlap {
+  display: flex;
+  align-items: center;
+}
+
+.mcCircleLeft,
+.mcCircleRight {
+  flex-shrink: 0;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+}
+
+.mcCircleLeft {
+  z-index: 1;
+  margin-right: -6px;
+  background: #eb001b;
+}
+
+.mcCircleRight {
+  background: #f79e1b;
+}

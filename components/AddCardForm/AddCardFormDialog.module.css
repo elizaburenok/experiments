@@ -1,0 +1,590 @@
+.dialog {
+  position: fixed;
+  z-index: 2;
+  inset: 0;
+  display: none;
+  max-width: none;
+  max-height: none;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: var(--spacing-demo-page-padding);
+  border: 0;
+  background: transparent;
+  color: var(--color-add-card-text-primary);
+  pointer-events: none;
+}
+
+.dialog[data-active='true'] {
+  display: block;
+}
+
+.dialog[data-open='true'] {
+  background: transparent;
+}
+
+.dialog[data-layer='front'] {
+  z-index: 200;
+}
+
+.dialog[data-placement='stack'] {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+}
+
+.dialog[data-placement='stack'][data-layer='front'] {
+  z-index: 200;
+}
+
+/*
+ * Stack placement: during success choreography the playground overlay stays below `.panelShell`
+ * (panel z-index wins) while the dialog itself caps at z-index 50 so the descending card slips
+ * under the Account panel but above `stackSlot` (z 0).
+ */
+.dialog[data-placement='stack'][data-phase='success'] {
+  z-index: 50;
+}
+
+.dialog[data-placement='stack'][data-layer='front'][data-phase='success'] {
+  z-index: 50;
+}
+
+.form {
+  position: fixed;
+  top: var(--add-card-anchor-top, 50vh);
+  left: var(--add-card-anchor-left, 50vw);
+  display: flex;
+  width: min(
+    var(--dimension-add-card-width),
+    calc(100vw - var(--spacing-demo-page-padding) * 2)
+  );
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  opacity: 0;
+  pointer-events: auto;
+  transform: translate3d(-50%, 108px, 0) scale(0.48);
+  transform-origin: center top;
+  will-change: opacity, transform;
+  /* After card transform settles (`add-card-form-emerge` ~99%), buttons ease in separately. */
+  --add-card-actions-enter-duration: 520ms;
+  --add-card-actions-enter-delay: calc(
+    var(--motion-add-card-open-duration) * 0.99 + 48ms
+  );
+}
+
+.dialog[data-placement='stack'] .form {
+  position: absolute;
+  top: -36px;
+  left: 50%;
+}
+
+.form[data-open='true'] {
+  /* No global `linear`: keyframe easings stay in control of each segment. */
+  animation: add-card-form-emerge var(--motion-add-card-open-duration) both;
+}
+
+.form[data-open='true'][data-phase='success'] {
+  animation: add-card-success-settle-move
+    var(--motion-add-card-success-choreography-duration)
+    cubic-bezier(0.2, 0.84, 0.24, 1)
+    var(--motion-add-card-success-flip-duration) both;
+}
+
+.form[data-open='true'][data-phase='success'] .flipZoomShell {
+  animation: add-card-success-settle-zoom
+    var(--motion-add-card-success-choreography-duration)
+    cubic-bezier(0.2, 0.84, 0.24, 1)
+    var(--motion-add-card-success-flip-duration) both;
+}
+
+@keyframes add-card-form-emerge {
+  0% {
+    opacity: 0;
+    transform: translate3d(-50%, 108px, 0) scale(0.48);
+    animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  20% {
+    opacity: 1;
+    transform: translate3d(-50%, 96px, 0) scale(0.48);
+    /* Same rail for the next leg — less velocity mismatch at waypoints. */
+    animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1);
+  }
+
+  52% {
+    opacity: 1;
+    transform: translate3d(-50%, 16px, 0) scale(0.48);
+    animation-timing-function: cubic-bezier(0.42, 0, 0.58, 1);
+  }
+
+  /*
+   * Hold scale through the last vertical slide (small card covers the balance),
+   * then one expansion to final size. No further resize — tail is hold only.
+   * (`AddCardFormDialog.tsx` DEMO_MOTION_TRANSFORM_SETTLE_RATIO matches the % below.)
+   */
+  69.95% {
+    opacity: 1;
+    transform: translate3d(-50%, -76px, 0) scale(0.48);
+    /* Longer ease — most of timeline after 69.95% settles into scale + slide. */
+    animation-timing-function: cubic-bezier(0.12, 0.78, 0.52, 1);
+  }
+
+  /* Expansion completes here; keep identical transforms through 100%. */
+  99% {
+    opacity: 1;
+    transform: translate3d(-50%, 0, 0) scale(1);
+    animation-timing-function: linear;
+  }
+
+  100% {
+    opacity: 1;
+    transform: translate3d(-50%, 0, 0) scale(1);
+  }
+}
+
+.flipScene {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  perspective: 900px;
+  perspective-origin: 58% 50%;
+}
+
+/**
+ * Holds `translateZ(0)` + scale choreography immediately under `.flipScene`'s perspective and
+ * *inside* the `preserve-3d` subtree so WebKit/Chromium rasterize one scaled bank-card slice (outer
+ * `scale()` on `.flipScene` flattened corners vs `border-radius` on the flipped face).
+ */
+.flipZoomShell {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  transform-origin: center top;
+  transform: translateZ(0) scale(1);
+}
+
+.flipInner {
+  position: relative;
+  width: 100%;
+  transform-style: preserve-3d;
+  transform-origin: center center;
+  will-change: transform;
+}
+
+.form[data-phase='success'] .flipInner {
+  width: var(--dimension-bank-card-width);
+  height: var(--dimension-bank-card-height);
+  animation:
+    add-card-success-flip var(--motion-add-card-success-flip-duration)
+      cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.cardFace {
+  width: 100%;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.card {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  gap: var(--spacing-add-card-content-gap);
+  padding: var(--spacing-add-card-inset-y) var(--spacing-add-card-inset-x);
+  border: var(--dimension-add-card-border-width) solid
+    var(--color-add-card-border);
+  border-radius: var(--rounding-add-card);
+  background: var(--color-add-card-surface);
+  box-shadow: var(--effect-add-card-shadow);
+  font-family: var(--font-family-account);
+}
+
+.cardFront {
+  position: relative;
+}
+
+.cardBack {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: var(--spacing-bank-card-inset-top)
+    var(--spacing-bank-card-inset-horizontal)
+    var(--spacing-bank-card-inset-bottom);
+  overflow: hidden;
+  border-radius: var(--rounding-card-popout);
+  border: 1px solid var(--color-add-card-issued-border);
+  background: var(--color-add-card-issued-surface);
+  box-shadow: var(--effect-card-drop-shadow);
+  color: var(--color-text-on-bank-card);
+  font-family: var(--font-family-bank-card);
+  transform: rotateY(180deg);
+}
+
+.cardBack::after {
+  position: absolute;
+  inset: 0;
+  content: '';
+  background: radial-gradient(
+    circle at 18% 12%,
+    var(--color-add-card-issued-spotlight),
+    transparent 52%
+  );
+  pointer-events: none;
+}
+
+.backLogo,
+.backVirtual,
+.backFooter {
+  position: relative;
+  z-index: 1;
+}
+
+.backLogo {
+  font-size: var(--font-bank-card-title-size);
+  font-weight: 600;
+  letter-spacing: var(--font-bank-card-letterspacing);
+  line-height: var(--font-bank-card-title-line-height);
+}
+
+.backVirtual {
+  align-self: flex-start;
+  padding: 4px 8px;
+  border: 1px solid
+    color-mix(in srgb, var(--color-text-on-bank-card) 28%, transparent);
+  border-radius: 999px;
+  font-size: 11px;
+  line-height: 14px;
+}
+
+.backFooter {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--spacing-bank-card-description-gap);
+  font-size: var(--font-bank-card-caption-size);
+  line-height: var(--font-bank-card-caption-line-height);
+}
+
+@keyframes add-card-success-flip {
+  from {
+    transform: rotateY(0deg);
+  }
+
+  to {
+    transform: rotateY(-180deg);
+  }
+}
+
+@keyframes add-card-success-settle-move {
+  0% {
+    opacity: 1;
+    transform: translate3d(-50%, 0, 0);
+    animation-timing-function: cubic-bezier(0.18, 0.82, 0.22, 1);
+  }
+
+  38% {
+    opacity: 1;
+    transform: translate3d(-50%, -82px, 0);
+    animation-timing-function: cubic-bezier(0.18, 0.82, 0.22, 1);
+  }
+
+  60% {
+    opacity: 1;
+    transform: translate3d(-50%, -82px, 0);
+    animation-timing-function: cubic-bezier(0.33, 0, 0.18, 1);
+  }
+
+  90% {
+    opacity: 1;
+    transform: translate3d(
+        -50%,
+        var(--motion-add-card-stack-flying-translate-y),
+        0
+      );
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  100% {
+    opacity: 1;
+    transform: translate3d(
+        -50%,
+        var(--motion-add-card-stack-flying-translate-y),
+        0
+      );
+  }
+}
+
+@keyframes add-card-success-settle-zoom {
+  0% {
+    transform: translateZ(0) scale(1);
+    animation-timing-function: cubic-bezier(0.18, 0.82, 0.22, 1);
+  }
+
+  38% {
+    transform: translateZ(0) scale(0.65);
+    animation-timing-function: cubic-bezier(0.18, 0.82, 0.22, 1);
+  }
+
+  60% {
+    transform: translateZ(0) scale(0.65);
+    animation-timing-function: cubic-bezier(0.33, 0, 0.18, 1);
+  }
+
+  90% {
+    transform: translateZ(0)
+      scale(var(--motion-add-card-stack-flying-scale));
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  100% {
+    transform: translateZ(0)
+      scale(var(--motion-add-card-stack-flying-scale));
+  }
+}
+
+.title {
+  margin: 0;
+  color: var(--color-add-card-text-primary);
+  font-size: var(--font-add-card-title-size);
+  font-weight: 600;
+  letter-spacing: var(--font-add-card-title-letterspacing);
+  line-height: normal;
+}
+
+.fields {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-add-card-fields-gap);
+}
+
+.row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--spacing-add-card-row-gap);
+}
+
+.field {
+  display: flex;
+  min-width: 0;
+  height: var(--dimension-add-card-field-height);
+  align-items: center;
+  gap: var(--spacing-account-button-gap);
+  padding: 0 var(--spacing-add-card-field-padding-x);
+  border: var(--dimension-add-card-border-width) solid transparent;
+  border-radius: var(--rounding-add-card-field);
+  background: var(--color-add-card-field-surface);
+  box-shadow: none;
+}
+
+.field:focus-within {
+  border-color: var(--color-add-card-field-border);
+  box-shadow: var(--effect-add-card-field-shadow);
+}
+
+.fieldTrailingSlot {
+  display: flex;
+  flex-shrink: 0;
+  width: 26px;
+  align-items: center;
+  justify-content: center;
+}
+
+.input {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--color-add-card-text-primary);
+  font: inherit;
+  font-size: var(--font-add-card-field-size);
+  font-weight: 400;
+  letter-spacing: var(--font-add-card-title-letterspacing);
+  line-height: var(--font-add-card-field-line-height);
+}
+
+.input::placeholder {
+  color: var(--color-add-card-text-muted);
+  opacity: 1;
+}
+
+.cameraIcon {
+  width: var(--dimension-account-action-icon);
+  height: var(--dimension-account-action-icon);
+  flex-shrink: 0;
+  color: var(--color-add-card-text-muted);
+}
+
+.actions {
+  display: grid;
+  width: min(306px, 100%);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--spacing-account-actions-gap);
+  opacity: 0;
+  transform: translateY(-8px);
+}
+
+.form[data-open='true'] .actions {
+  animation: add-card-actions-enter var(--add-card-actions-enter-duration)
+    cubic-bezier(0.18, 0.82, 0.22, 1) var(--add-card-actions-enter-delay) both;
+}
+
+.form[data-phase='success'] .actions {
+  animation: add-card-actions-exit 180ms cubic-bezier(0.4, 0, 1, 1) both;
+  pointer-events: none;
+}
+
+@keyframes add-card-actions-enter {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes add-card-actions-exit {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+    visibility: visible;
+  }
+
+  to {
+    opacity: 0;
+    transform: translateY(-10px);
+    visibility: hidden;
+  }
+}
+
+.secondaryButton,
+.primaryButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  padding: var(--spacing-account-button-padding-y)
+    var(--spacing-account-button-padding-x);
+  border: none;
+  border-radius: var(--rounding-account-button);
+  background: var(--color-account-button-surface);
+  color: var(--color-add-card-text-primary);
+  font-family: var(--font-family-account);
+  font-size: var(--font-account-button-size);
+  font-weight: var(--font-account-weight-medium);
+  line-height: var(--font-account-line-height);
+  cursor: pointer;
+  transition:
+    background-color 0.12s ease,
+    transform 0.12s ease;
+}
+
+.secondaryButton:active:not(:disabled),
+.primaryButton:active:not(:disabled) {
+  background: var(--color-account-button-surface-pressed);
+  transform: scale(0.97);
+}
+
+.secondaryButton:disabled,
+.primaryButton:disabled {
+  cursor: default;
+}
+
+.secondaryButton:focus-visible,
+.primaryButton:focus-visible {
+  outline: 2px solid var(--color-card-hover-border);
+  outline-offset: 2px;
+}
+
+.input:focus,
+.input:focus-visible {
+  outline: none;
+}
+
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dialog[data-open='true'],
+  .form[data-open='true'],
+  .form[data-open='true'] .actions {
+    animation: none;
+  }
+
+  .dialog[data-open='true'] {
+    z-index: 4;
+    background: var(--color-add-card-backdrop);
+  }
+
+  .form[data-open='true'] {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
+
+  .form[data-open='true'][data-phase='success'] {
+    opacity: 1;
+    transform: translate(
+        -50%,
+        var(--motion-add-card-stack-flying-translate-y)
+      );
+  }
+
+  .form[data-open='true'][data-phase='success'] .flipZoomShell {
+    animation: none;
+    transform: translateZ(0)
+      scale(var(--motion-add-card-stack-flying-scale));
+  }
+
+  .form[data-open='true'][data-phase='success'] .cardBack {
+    animation: none;
+  }
+
+  .form[data-phase='success'] .flipInner {
+    animation: none;
+    width: var(--dimension-bank-card-width);
+    height: var(--dimension-bank-card-height);
+    transform: rotateY(-180deg);
+  }
+
+  .form[data-open='true'] .actions {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .form[data-phase='success'] .actions {
+    opacity: 0;
+    visibility: hidden;
+  }
+
+  .secondaryButton,
+  .primaryButton {
+    transition: none;
+  }
+
+  .secondaryButton:active:not(:disabled),
+  .primaryButton:active:not(:disabled) {
+    transform: none;
+  }
+}

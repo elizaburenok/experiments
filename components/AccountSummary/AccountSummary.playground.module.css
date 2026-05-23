@@ -1,0 +1,315 @@
+.root {
+  display: flex;
+  min-height: 100vh;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-demo-grid-gap);
+  padding: var(--spacing-demo-page-padding);
+}
+
+.composition {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  width: var(--dimension-account-width);
+}
+
+.panelMotion {
+  transition: transform var(--motion-add-card-open-duration)
+    cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.root[data-add-card-open='true'] .panelMotion {
+  transform: translate3d(0, var(--spacing-account-add-card-shift-y), 0);
+}
+
+.root[data-add-card-phase='success'] .panelMotion {
+  transform: translate3d(0, var(--spacing-account-add-card-shift-y), 0);
+  transition: none;
+}
+
+/**
+ * Overlay vs panel: baseline z-index sits above the stack slot (z 0) but below `.panelShell` (z 100).
+ * During form expansion TS may lift the overlay above the panel so the enlarged form can cover chrome.
+ * In success descent use `.addCardOverlayUnderPanel`: flying card stays between stack (back) and
+ * account panel (front); must stay below `.panelShell` so the Account surface is never obscured.
+ */
+.addCardOverlaySlot {
+  z-index: 1;
+}
+
+.addCardOverlayAbovePanel {
+  z-index: 101;
+}
+
+.addCardOverlayUnderPanel {
+  z-index: 50;
+}
+
+/**
+ * Smooth dissolve as the add-card form expands (`add-card-form-emerge` @ 69.95% → ~99%).
+ */
+@keyframes account-backdrop-conceal-stack {
+  0%,
+  69.94% {
+    opacity: 1;
+  }
+
+  69.95% {
+    opacity: 1;
+    animation-timing-function: cubic-bezier(0.33, 0, 0.45, 1);
+  }
+
+  83% {
+    opacity: 0;
+  }
+
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes account-backdrop-conceal-panel {
+  0%,
+  69.94% {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  69.95% {
+    opacity: 1;
+    pointer-events: none;
+    animation-timing-function: cubic-bezier(0.33, 0, 0.45, 1);
+  }
+
+  83% {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  100% {
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+
+@keyframes account-backdrop-reveal {
+  0% {
+    opacity: 0;
+    animation-timing-function: cubic-bezier(0.33, 1, 0.68, 1);
+  }
+
+  100% {
+    opacity: 1;
+  }
+}
+
+.concealStackDuringAddCardExpand {
+  opacity: 1;
+}
+
+.concealPanelDuringAddCardExpand {
+  opacity: 1;
+}
+
+.root[data-add-card-open='true'] .concealStackDuringAddCardExpand {
+  animation: account-backdrop-conceal-stack var(--motion-add-card-open-duration)
+    linear both;
+}
+
+.root[data-add-card-open='true'] .concealPanelDuringAddCardExpand {
+  animation: account-backdrop-conceal-panel var(--motion-add-card-open-duration)
+    linear both;
+}
+
+.root[data-add-card-phase='success'] .concealStackDuringAddCardExpand {
+  animation: account-backdrop-reveal
+    var(--motion-add-card-success-reveal-duration)
+    cubic-bezier(0.33, 1, 0.68, 1)
+    var(--motion-add-card-success-panel-reveal-delay) both;
+}
+
+.root[data-add-card-phase='success'] .concealPanelDuringAddCardExpand {
+  animation: account-backdrop-reveal
+    var(--motion-add-card-success-reveal-duration)
+    cubic-bezier(0.33, 1, 0.68, 1)
+    var(--motion-add-card-success-panel-reveal-delay) both;
+  pointer-events: auto;
+}
+
+.root[data-add-card-open='false'] .concealStackDuringAddCardExpand {
+  animation: none;
+  opacity: 1;
+}
+
+.root[data-add-card-open='false'] .concealPanelDuringAddCardExpand {
+  animation: none;
+  opacity: 1;
+  pointer-events: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panelMotion {
+    transition-duration: 0.01ms;
+  }
+
+  .root[data-add-card-open='true'] .panelMotion {
+    transform: none;
+  }
+
+  .root[data-add-card-open='true'] .concealStackDuringAddCardExpand,
+  .root[data-add-card-open='true'] .concealPanelDuringAddCardExpand {
+    animation: none;
+    opacity: 0;
+  }
+
+  .root[data-add-card-open='true'] .concealPanelDuringAddCardExpand {
+    pointer-events: none;
+  }
+
+  .root[data-add-card-phase='success'] .concealStackDuringAddCardExpand,
+  .root[data-add-card-phase='success'] .concealPanelDuringAddCardExpand {
+    animation: none;
+    opacity: 1;
+  }
+
+  .root[data-add-card-phase='success'] .concealPanelDuringAddCardExpand {
+    pointer-events: auto;
+  }
+
+  .root[data-add-card-open='false'] .concealStackDuringAddCardExpand,
+  .root[data-add-card-open='false'] .concealPanelDuringAddCardExpand {
+    opacity: 1;
+  }
+
+  .root[data-add-card-open='false'] .concealPanelDuringAddCardExpand {
+    pointer-events: auto;
+  }
+
+  .primaryStackCard {
+    transition: none;
+  }
+
+}
+
+.stackPreview {
+  position: relative;
+  width: var(--dimension-bank-card-width);
+  height: var(--dimension-bank-card-height);
+  /**
+   * Must stay visible: the front card uses scale() > 1; hidden would clip sides
+   * and flatten the corner radius at the left/right edges.
+   */
+  overflow: visible;
+  border-radius: var(--rounding-card-popout);
+}
+
+.primaryStackCard,
+.addedStackCard {
+  position: absolute;
+  inset: 0;
+}
+
+.primaryStackCard {
+  z-index: 2;
+  transform-origin: center top;
+  transition:
+    filter 420ms cubic-bezier(0.33, 1, 0.68, 1),
+    transform 420ms cubic-bezier(0.33, 1, 0.68, 1);
+}
+
+.stackPreview[data-added-card-visible='true'] .primaryStackCard {
+  transform: scale(0.96);
+  filter: brightness(0.9) saturate(0.86);
+  --rounding-card-popout: calc(var(--rounding-account-summary) / 0.96);
+}
+
+.addedStackCard {
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: var(--spacing-bank-card-inset-top)
+    var(--spacing-bank-card-inset-horizontal)
+    var(--spacing-bank-card-inset-bottom);
+  overflow: hidden;
+  border-radius: var(--rounding-card-popout);
+  border: 1px solid var(--color-add-card-issued-border);
+  background: var(--color-add-card-issued-surface);
+  box-shadow: var(--effect-account-stack-front-shadow);
+  color: var(--color-text-on-bank-card);
+  font-family: var(--font-family-bank-card);
+  opacity: 1;
+  transform: translate3d(
+      0,
+      var(--motion-add-card-stack-card-translate-y),
+      0
+    )
+    scale(var(--motion-add-card-stack-card-scale));
+  transform-origin: center top;
+}
+
+.addedStackCard::after {
+  position: absolute;
+  inset: 0;
+  content: '';
+  background: radial-gradient(
+    circle at 18% 12%,
+    var(--color-add-card-issued-spotlight),
+    transparent 52%
+  );
+  pointer-events: none;
+}
+
+.addedStackCardLogo,
+.addedStackCardFooter {
+  position: relative;
+  z-index: 1;
+}
+
+.addedStackCardLogo {
+  font-size: var(--font-bank-card-title-size);
+  font-weight: 600;
+  letter-spacing: var(--font-bank-card-letterspacing);
+  line-height: var(--font-bank-card-title-line-height);
+}
+
+.addedStackCardFooter {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--spacing-bank-card-description-gap);
+  font-size: var(--font-bank-card-caption-size);
+  line-height: var(--font-bank-card-caption-line-height);
+}
+
+.header {
+  max-width: var(--layout-demo-header-max-width);
+  text-align: center;
+}
+
+.title,
+.description {
+  margin: 0;
+  padding: 0;
+  font-family: var(--font-family-title-text);
+}
+
+.title {
+  display: none; /* playground heading — re-enable when needed */
+  color: var(--color-demo-title);
+  font-size: var(--font-demo-title-size);
+  font-weight: var(--font-demo-title-weight);
+  line-height: var(--font-demo-title-line-height);
+  text-transform: var(--font-demo-title-text-transform);
+}
+
+.description {
+  display: none; /* playground caption — re-enable when needed */
+  margin-top: var(--spacing-demo-title-margin-bottom);
+  color: var(--color-demo-text-body);
+  font-size: var(--font-demo-body-size);
+  line-height: var(--font-demo-body-line-height);
+}

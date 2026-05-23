@@ -1,0 +1,123 @@
+.perspectiveShell {
+  border-radius: inherit;
+  width: 100%;
+  height: 100%;
+  perspective: var(--dimension-card-tilt-perspective);
+}
+
+/**
+ * Shell for bank-card faces: skips perspective so typography / images reliably composite
+ * (some Chromium previews drop preserve-3d descendants under effects layers).
+ */
+.shellFlat {
+  border-radius: inherit;
+  width: 100%;
+  height: 100%;
+  perspective: none;
+}
+
+.frame {
+  position: relative;
+  border-radius: inherit;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+}
+
+/**
+ * Wraps absolute bank-card effects + typography as siblings — avoids Chromium missing paint
+ * when labels sit inside the same transformed “frame” as gradients/mosaic.
+ */
+.bankCardFaceRoot {
+  position: relative;
+}
+
+.bankEffectsBacking {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  width: 100%;
+  height: 100%;
+  transform-style: flat;
+}
+
+.bankCardFaceRoot .effectsClip {
+  transform: none;
+}
+
+.contentSplit {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  isolation: isolate;
+  pointer-events: auto;
+}
+
+.frameTilt {
+  transition:
+    transform var(--motion-card-tilt-duration) ease-out,
+    border-color var(--motion-card-hover-duration) ease;
+  will-change: transform;
+}
+
+/** Clips spotlight/mosaic without flattening the whole card (keeps 3D for content). */
+.effectsClip {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  overflow: hidden;
+  pointer-events: none;
+  /** Keeps flattened effects subtree behind `.content` in 3D sort order across engines. */
+  transform: translateZ(-1px);
+}
+
+.surface {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.spotlight {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  /** Phase 1: position + gradient updates per mousemove; opacity driven in JS until leave. */
+  will-change: background, opacity;
+}
+
+.spotlightReduced {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+    var(--dimension-card-spotlight-cursor-radius) circle at 50% 50%,
+    var(--color-card-spotlight-reduced-static),
+    transparent var(--gradient-card-spotlight-phase1-fade-stop)
+  );
+  opacity: var(--opacity-card-hover-reduced-layer);
+}
+
+.mosaicOverlay {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  transition: opacity var(--motion-spotlight-fade-duration) ease;
+  will-change: opacity;
+}
+
+.content {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  isolation: isolate;
+  transform: translateZ(var(--dimension-card-content-translate-z));
+  transform-style: preserve-3d;
+  pointer-events: auto;
+}

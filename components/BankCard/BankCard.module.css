@@ -1,0 +1,121 @@
+.root {
+  position: relative;
+  width: var(--dimension-bank-card-width);
+  height: var(--dimension-bank-card-height);
+  border-radius: var(--rounding-card-popout);
+  /**
+   * `corner-shape` is omitted here: Chromium + preserved-3d tilt stacking can omit painting
+   * descendant text/images for some builds; `border-radius` alone keeps the silhouette close.
+   */
+  transition: transform var(--motion-card-hover-duration)
+    cubic-bezier(0.33, 1, 0.68, 1);
+}
+
+.root:hover {
+  transform: scale(var(--scale-card-hover));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .root:hover {
+    transform: none;
+  }
+}
+
+/**
+ * Border, shadow, and face color share the CardSpotlight `.frame` layer that carries the
+ * 3D transform — outline on this layer so nothing sits “beside” a tilting surface.
+ */
+.spotlightWrap {
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  background-color: var(--color-surface-bank-card-base);
+  box-shadow: var(--effect-card-drop-shadow);
+  border: 1px solid var(--color-card-hover-border);
+}
+
+.sheet {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.logoBlock {
+  position: absolute;
+  left: var(--spacing-bank-card-inset-horizontal);
+  top: var(--spacing-bank-card-inset-top);
+  width: var(--dimension-bank-logo-width);
+  height: var(--dimension-bank-logo-height);
+}
+
+.logo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: left top;
+}
+
+.footer {
+  position: absolute;
+  left: var(--spacing-bank-card-inset-horizontal);
+  right: var(--spacing-bank-card-inset-horizontal);
+  bottom: var(--spacing-bank-card-inset-bottom);
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--spacing-bank-card-content-gap);
+}
+
+.dataCol {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-bank-card-data-gap);
+  align-items: flex-start;
+  min-width: 0;
+}
+
+.titleText {
+  margin: 0;
+  padding: 0;
+  font-family: var(--font-family-title-text);
+  font-weight: 500;
+  font-size: var(--font-bank-card-title-size);
+  line-height: var(--font-bank-card-title-line-height);
+  letter-spacing: var(--font-bank-card-letterspacing);
+  color: var(--color-text-on-bank-card);
+}
+
+.descriptionRow {
+  display: flex;
+  gap: var(--spacing-bank-card-description-gap);
+  align-items: flex-start;
+  white-space: nowrap;
+}
+
+.detailText {
+  margin: 0;
+  padding: 0;
+  font-family: var(--font-family-bank-card);
+  font-weight: 500;
+  font-size: var(--font-bank-card-caption-size);
+  line-height: var(--font-bank-card-caption-line-height);
+  letter-spacing: var(--font-bank-card-letterspacing);
+  color: var(--color-text-on-bank-card);
+}
+
+.mastercard {
+  flex-shrink: 0;
+  width: var(--dimension-mastercard-logo-width);
+  height: var(--dimension-mastercard-logo-height);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.mastercardLogo {
+  display: block;
+  width: var(--dimension-mastercard-logo-width);
+  height: var(--dimension-mastercard-logo-height);
+}
